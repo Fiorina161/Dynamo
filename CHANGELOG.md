@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.8.0 - 2026-12-02
+
+- Add a refresh button to each panel's title bar, with pause, resume and a countdown
+
 ## 1.7.0 - 2026-11-26
 
 - Add Remote desktops: one-click Remote Desktop sessions with the account saved in the user's Windows credential store, re-enterable at any time
