@@ -96,6 +96,10 @@
                 <span class="panel-info" data-panel-info></span>
                 @* Time, rows, duration: the same summary as the Queries page, filled by each run (_PanelResults). *@
                 <span class="count" id="panel-count-@p.Id"></span>
+                @* Refresh now; on a panel that refreshes by itself it pauses and resumes, and counts down
+                   to the next run (site.js, "Workplaces"). The label and title are set there. *@
+                <button type="button" class="ghost small panel-refresh" data-panel-refresh
+                        title="Refresh now" aria-label="Refresh @p.QueryName">↻</button>
                 <partial name="_WideButton" model="p.QueryName" />
                 @* Copy the rows as TSV, Markdown or a table; vertical view; readable sizes (site.js, "Result tools"). *@
                 <button type="button" class="ghost small result-tools" data-result-tools aria-haspopup="menu"

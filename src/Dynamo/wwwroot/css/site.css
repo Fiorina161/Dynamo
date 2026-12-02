@@ -664,6 +664,11 @@ dialog footer { display: flex; gap: 8px; margin-top: 18px; }
 .wide-toggle:hover, .wide-toggle[aria-pressed="true"] { opacity: 1; }
 .wide-toggle[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); }
 .panel .gear:hover, .panel .gear[aria-expanded="true"] { opacity: 1; }
+/* Refresh now, or pause / resume with a countdown on a panel that refreshes by itself. */
+button.panel-refresh { flex: none; min-width: 2.2em; font-variant-numeric: tabular-nums; white-space: nowrap; opacity: .75; }
+button.panel-refresh:hover, button.panel-refresh:focus-visible { opacity: 1; }
+.panel.live button.panel-refresh { color: var(--accent); border-color: var(--accent); opacity: 1; min-width: 4.2em; }
+.panel.paused button.panel-refresh { opacity: 1; }
 /* Collapsing: the ▾ turns to the side, only the title line stays (the panel keeps
    refreshing, hidden), and the small info text shows what matters meanwhile. The
    .group.collapsed rules (bookmark groups) already trim its padding. */

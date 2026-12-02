@@ -451,7 +451,16 @@ Then `git checkout master && git pull`, and delete the branch.
   the row limit was reached, so a cut result is never silent.** The ⚙ of
   a collapsed panel expands it (and opens its details). Verified with jsdom (19
   checks) and a real Edge on live Oracle data (collapse, info line, refresh while
-  collapsed, Collapse all, reload, expand by title). Refresh is
+  collapsed, Collapse all, reload, expand by title). **Refresh button in the title
+  bar (2 Dec 2026, owner's request): `button.panel-refresh`
+  (`data-panel-refresh`, before the ↔ and ⋯ buttons). A panel that does not refresh by
+  itself (interval 0, or stopped on an error) shows ↻ = run now (it also retries a failed
+  panel). A panel that does shows ⏸ and the seconds left, updated every second by the
+  existing ticker (`show()` -> `showButton`); a click pauses it (▶ = resume, which
+  refreshes at once and restarts the countdown). The pause is per panel (`held`, client
+  side, not kept across a reload); "Pause all" / "Resume all" set it on every panel
+  (`hold`), so the two always agree. Text symbols use U+FE0E so Windows does not draw the
+  coloured emoji. jsdom (21 checks, `refresh-btn.js` in the scratch dir).** Refresh is
   client side, per
   panel: next run after the previous answer, **a failed run stops that panel
   only**, nothing runs while the tab is hidden, Pause all / Run all, staggered

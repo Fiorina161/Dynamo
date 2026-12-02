@@ -48,7 +48,9 @@ web interface and stored in a local Sqlite database; it works fully offline.
 - A workspace shows several saved queries as panels, each refreshing on its own;
   bind variables are shared across panels.
 - Panels can be reordered by dragging, collapsed, made full width, duplicated
-  between workspaces, and **resized with the mouse** (in whole rows).
+  between workspaces, and **resized with the mouse** (in whole rows). The title bar
+  has a **refresh button**, which on an auto-refreshing panel pauses and resumes it
+  and counts down to the next run.
 - Results: **drag the column headers to reorder the columns** (kept with the panel,
   also used by the CSV export), sort, spreadsheet-style column filters, pinned rows, three highlight
   boxes, row numbers, CSV export, **copy as TSV / Markdown / table**, vertical

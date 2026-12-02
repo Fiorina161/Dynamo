@@ -2157,7 +2157,7 @@
     // kept across refreshes.
     function initWorkplace(grid) {
         var panels = [];
-        var paused = false;
+        var paused = false;       // "Pause all" is on: only the label of that button
         var pauseButton = document.querySelector('[data-workplace-pause]');
 
         function makePanel(el) {
@@ -2168,6 +2168,7 @@
             var dot = el.querySelector('[data-panel-dot]');
             var info = el.querySelector('[data-panel-info]');
             var gear = el.querySelector('[data-panel-toggle]');
+            var refreshButton = el.querySelector('[data-panel-refresh]');
             if (!form || !out || !secondsInput || !status) return null;
 
             var ticker = null;
@@ -2179,6 +2180,7 @@
             var lastDelta = '';       // the change in the row count since the last run, for the collapsed title
             var previous = null;      // { head: string, rows: [[text]] }
             var scroll = null;
+            var held = false;         // this panel's automatic refresh is paused (not kept across a reload)
 
             function seconds() {
                 var n = parseInt(secondsInput.value, 10);
@@ -2193,20 +2195,20 @@
                 var n = seconds();
                 var parts = [];
                 if (failed) parts.push('Stopped: the last run failed. Run now to try again.');
-                else if (paused && n) parts.push('Paused');
+                else if (held && n) parts.push('Paused');
                 else if (n) parts.push('Every ' + n + ' s');
                 else parts.push('Not refreshing');
                 if (lastRun) parts.push('last run ' + clock(lastRun));
                 if (lastText) parts.push(lastText);
                 if (inFlight) parts.push('running…');
-                else if (n && !paused && !failed && ticker)
-                    parts.push('next in ' + Math.max(0, Math.ceil((nextAt - Date.now()) / 1000)) + ' s');
+                else if (n && !held && !failed && ticker)
+                    parts.push('next in ' + left() + ' s');
                 status.textContent = parts.join(' · ');
                 // The title line of a collapsed panel keeps the essentials.
                 if (info) {
                     var bits = [];
                     if (failed) bits.push('stopped');
-                    else if (paused && n) bits.push('paused');
+                    else if (held && n) bits.push('paused');
                     else if (n) bits.push('every ' + n + ' s');
                     if (lastDelta) bits.push(lastDelta);
                     var filtered = out.querySelector('.filter-status span');
@@ -2214,8 +2216,34 @@
                     info.textContent = bits.join(' · ');
                 }
                 el.classList.toggle('failed', failed);
-                el.classList.toggle('paused', !failed && paused && n > 0);
-                el.classList.toggle('live', !failed && !paused && n > 0);
+                el.classList.toggle('paused', !failed && held && n > 0);
+                el.classList.toggle('live', !failed && !held && n > 0);
+                showButton(n);
+            }
+
+            function left() {
+                return Math.max(0, Math.ceil((nextAt - Date.now()) / 1000));
+            }
+
+            // The title bar button: "Refresh now" when the panel does not refresh by itself (or
+            // stopped on an error); otherwise pause with the seconds left, or resume when paused.
+            // U+FE0E asks for the text form of the symbols, not the coloured emoji.
+            function showButton(n) {
+                if (!refreshButton) return;
+                var text, title;
+                if (!n || failed) {
+                    text = '↻';
+                    title = failed ? 'Run again (the last run failed)' : 'Refresh now';
+                } else if (held) {
+                    text = '▶︎';
+                    title = 'Resume the automatic refresh (every ' + n + ' s)';
+                } else {
+                    text = '⏸︎ ' + (inFlight || !ticker ? '…' : left());
+                    title = 'Pause the automatic refresh (every ' + n + ' s)';
+                }
+                if (refreshButton.textContent !== text) refreshButton.textContent = text;
+                refreshButton.title = title;
+                refreshButton.setAttribute('aria-pressed', n && !failed ? (held ? 'true' : 'false') : 'false');
             }
 
             function stopTimer() {
@@ -2232,12 +2260,12 @@
 
             function schedule() {
                 stopTimer();
-                if (!seconds() || paused || failed) { show(); return; }
+                if (!seconds() || held || failed) { show(); return; }
                 nextAt = Date.now() + seconds() * 1000;
                 ticker = setInterval(function () {
                     if (Date.now() < nextAt) { show(); return; }
                     // Due, but nobody is looking: wait until the tab is shown.
-                    if (document.hidden || paused) return;
+                    if (document.hidden || held) return;
                     run();
                 }, 1000);
                 show();
@@ -2348,10 +2376,24 @@
             // Run now (the submit button) retries a failed panel.
             form.addEventListener('submit', function () { failed = false; });
 
+            // The title bar button: refresh now, or pause / resume the automatic refresh.
+            if (refreshButton) refreshButton.addEventListener('click', function () {
+                if (inFlight) return;
+                if (seconds() && !failed && !held) {
+                    held = true;
+                    schedule();
+                } else {
+                    held = false;
+                    failed = false;
+                    run();
+                }
+            });
+
             return {
                 run: function () { failed = false; run(); },
                 schedule: schedule,
                 refresh: show,
+                hold: function (on) { held = on; schedule(); },
             };
         }
 
@@ -2374,11 +2416,8 @@
 
         if (pauseButton) pauseButton.addEventListener('click', function () {
             paused = !paused;
-            if (paused) {
-                panels.forEach(function (p) { p.schedule(); });
-            } else {
-                runAll();
-            }
+            panels.forEach(function (p) { p.hold(paused); });
+            if (!paused) runAll();
             showPause();
         });
 

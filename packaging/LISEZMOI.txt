@@ -319,6 +319,12 @@ du menu alterne entre les thèmes clair, sombre et celui du système.
     exécution a échoué (mot de passe refusé, erreur Oracle, base
     inaccessible) : seul ce panneau s'arrête, pour ne pas verrouiller un
     compte à force d'essais; « Run now » le relance.
+  - Le bouton ↻ de la barre de titre d'un panneau qui ne se rafraîchit pas
+    tout seul l'exécute tout de suite. Sur un panneau à rafraîchissement
+    automatique, le bouton affiche ⏸ et le nombre de secondes avant la
+    prochaine exécution : un clic suspend le rafraîchissement (le bouton
+    devient ▶), un autre le reprend et exécute le panneau aussitôt. La
+    pause d'un panneau n'est pas conservée si la page est rechargée.
   - « Pause all » suspend tous les rafraîchissements automatiques; « Run
     all » exécute tout immédiatement. Rien ne s'exécute pendant que
     l'onglet du navigateur est caché.

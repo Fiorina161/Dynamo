@@ -726,6 +726,7 @@ public class WorkplacesTests
         Assert.That(html, Does.Contain($"id=\"panel-out-{panels[0].Id}\""), "a collapsed panel still has its results area");
         Assert.That(Regex.Matches(html, "aria-expanded=\"false\"[^>]*\\n?[^>]*title=\"Expand this panel\"").Count, Is.EqualTo(1));
         Assert.That(html, Does.Contain("data-panel-info").And.Contain("data-panel-title"));
+        Assert.That(Regex.Matches(html, "data-panel-refresh").Count, Is.EqualTo(2), "a refresh button in each title bar");
 
         var expanded = await Post($"/Workplaces/{w}?handler=CollapsePanel&panel={panels[0].Id}", ("collapsed", "false"));
         Assert.That(expanded.StatusCode, Is.EqualTo(HttpStatusCode.NoContent));
